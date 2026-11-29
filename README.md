@@ -1,10 +1,8 @@
-# Splunk SIEM Detection
+# Splunk SIEM Detection Lab
 
 ## Project Overview
 
-This project demonstrates practical Security Operations Center (SOC) skills using Splunk Enterprise.
-
-The objective was to ingest synthetic authentication logs, investigate suspicious login patterns, develop threshold-based detection logic, configure an alert, and build an authentication monitoring dashboard.
+A hands-on Security Operations Center (SOC) project using Splunk Enterprise. I ingested synthetic authentication logs, investigated suspicious login patterns, built threshold-based detection logic, configured a scheduled alert, and built an authentication monitoring dashboard.
 
 ## Tools and Technologies
 
@@ -12,6 +10,17 @@ The objective was to ingest synthetic authentication logs, investigate suspiciou
 - Search Processing Language (SPL)
 - CSV authentication logs
 - GitHub
+
+## Dataset
+
+`data/SplunkLogsData.csv`: 16 synthetic events from host `WIN-SRV01` on 2026-11-29.
+
+| Measure | Value |
+|---|---:|
+| Total events | 16 |
+| Failed logins | 9 |
+| Successful logins | 7 |
+| Admin successes | 3 |
 
 ## Project Objectives
 
@@ -23,47 +32,58 @@ The objective was to ingest synthetic authentication logs, investigate suspiciou
 6. Develop a brute-force detection query.
 7. Configure a Splunk alert.
 8. Build an authentication monitoring dashboard.
-9. Document findings in a SOC incident report.
+9. Document findings in a SOC investigation report.
 
 ## Key Findings
 
-The investigation identified two source IP addresses with repeated failed authentication attempts:
+| Source IP | Account | Failed | Successful | Pattern |
+|---|---|---:|---:|---|
+| 192.168.1.50 | admin | 4 | 3 | 4 failures in 90 seconds, then a success 30 seconds later |
+| 10.0.0.15 | administrator | 4 | 0 | 3 failures in 1 minute, 1 more later, no success |
 
-| Source IP    | Account       | Failed Attempts |
-| ------------ | ------------- | --------------: |
-| 192.168.1.50 | admin         |               4 |
-| 10.0.0.15    | administrator |               4 |
+| Username | Failed | Successful |
+|---|---:|---:|
+| admin | 4 | 3 |
+| administrator | 4 | 0 |
+| bob | 1 | 1 |
+| alice | 0 | 2 |
+| john | 0 | 1 |
 
-The `admin` account also recorded successful authentication events from `192.168.1.50`.
+These are suspicious authentication patterns requiring further investigation. They do not independently confirm a compromise. No source IP targeted more than one account, so there was no password-spraying pattern.
 
-These observations represent suspicious authentication patterns requiring further investigation. They do not independently confirm a successful compromise.
+![Failed logins by source IP](screenshots/04-failed-logins-by-ip.png)
 
 ## Detection Logic
 
-The detection identifies three or more failed login attempts against the same username from the same source IP within a five-minute bucket.
+The detection flags three or more failed logins against the same username from the same source IP within a five-minute bucket. In this dataset it flags `admin` from `192.168.1.50` (4 failures) and `administrator` from `10.0.0.15` (3 failures). A separate correlation query finds failures followed by a success and returns only `192.168.1.50` / `admin`.
+
+A scheduled alert, *SOC – Repeated Failed Login Detection*, triggers when the number of results is greater than 0.
 
 ## Dashboard
 
-The authentication dashboard presents:
+The *SOC Authentication Monitoring* dashboard shows:
 
+- Total events.
 - Successful versus failed authentication events.
 - Failed attempts by source IP.
 - Targeted user accounts.
 - Authentication activity over time.
 
+![SOC dashboard](screenshots/07-soc-dashboard.png)
+
 ## Repository Structure
 
-- `data/` — Synthetic authentication datasets.
-- `spl-queries/` — SPL investigation and detection queries.
-- `screenshots/` — Evidence of Splunk configuration and results.
-- `reports/` — SOC investigation documentation.
+- `data/`: synthetic authentication dataset.
+- `spl-queries/`: SPL investigation and detection queries.
+- `screenshots/`: evidence of ingestion, searches, dashboard and alert.
+- `reports/`: [SOC investigation report](reports/SOC_Authentication_Investigation_Report.md).
 
 ## Limitations
 
-- All authentication events are synthetic and created for training.
-- No real production environment was monitored.
-- Source IP ownership and user identities were not independently verified.
-- The detection requires tuning before production deployment.
+- All events are synthetic and created for training; no production environment was monitored.
+- Only 16 events, so the results show the method, not real-world rates.
+- Source IP ownership and user identities were not verified.
+- The detection threshold is untuned and the alert runs on an hourly schedule.
 
 ## Skills Demonstrated
 
@@ -74,8 +94,8 @@ The authentication dashboard presents:
 - Event correlation
 - Alert configuration
 - Dashboard creation
-- SOC incident documentation
+- SOC investigation documentation
 
 ## Conclusion
 
-This project demonstrates a practical introductory workflow for authentication monitoring and suspicious login investigation using Splunk Enterprise.
+This project shows a practical introductory workflow for authentication monitoring and suspicious login investigation in Splunk Enterprise.
