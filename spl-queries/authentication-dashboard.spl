@@ -1,0 +1,24 @@
+// Each query below is one dashboard panel. Run them separately.
+
+// Panel: Total events
+index=main sourcetype=csv source="SplunkLogsData.csv"
+| stats count as total_events
+
+// Panel: Successful vs Failed Logins (column chart)
+index=main sourcetype=csv source="SplunkLogsData.csv"
+| stats count by action
+
+// Panel: Failed Logins by Source IP (bar chart)
+index=main sourcetype=csv source="SplunkLogsData.csv" action="failed"
+| stats count as failed_attempts by src_ip
+| sort - failed_attempts
+
+// Panel: Targeted User Accounts (bar chart)
+index=main sourcetype=csv source="SplunkLogsData.csv" action="failed"
+| stats count as failed_attempts by username
+| sort - failed_attempts
+
+// Panel: Authentication Activity Over Time (line chart)
+index=main sourcetype=csv source="SplunkLogsData.csv"
+| eval _time=strptime(event_time,"%Y-%m-%d %H:%M:%S")
+| timechart span=5m count by action
