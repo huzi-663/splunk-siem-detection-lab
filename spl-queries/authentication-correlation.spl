@@ -1,0 +1,6 @@
+index="main" sourcetype="csv" host="WIN-SRV01" source="SplunkLogsData.csv"
+| stats
+    count(eval(action="failed")) as failed_attempts
+    count(eval(action="success")) as successful_logins
+    by src_ip username
+| where failed_attempts >= 3 AND successful_logins >= 1
