@@ -1,0 +1,18 @@
+
+event_time,username,src_ip,action,host,auth_method
+2026-11-29 09:00:00,alice,192.168.1.20,success,WIN-SRV01,password
+2026-11-29 09:02:00,admin,192.168.1.50,failed,WIN-SRV01,password
+2026-11-29 09:02:30,admin,192.168.1.50,failed,WIN-SRV01,password
+2026-11-29 09:03:00,admin,192.168.1.50,failed,WIN-SRV01,password
+2026-11-29 09:03:30,admin,192.168.1.50,failed,WIN-SRV01,password
+2026-11-29 09:04:00,admin,192.168.1.50,success,WIN-SRV01,password
+2026-11-29 09:06:00,bob,192.168.1.25,failed,WIN-SRV01,password
+2026-11-29 09:07:00,bob,192.168.1.25,success,WIN-SRV01,password
+2026-11-29 09:10:00,administrator,10.0.0.15,failed,WIN-SRV01,password
+2026-11-29 09:10:30,administrator,10.0.0.15,failed,WIN-SRV01,password
+2026-11-29 09:11:00,administrator,10.0.0.15,failed,WIN-SRV01,password
+2026-11-29 09:15:00,john,192.168.1.30,success,WIN-SRV01,password
+2026-11-29 09:20:00,alice,192.168.1.20,success,WIN-SRV01,password
+2026-11-29 09:25:00,admin,192.168.1.50,success,WIN-SRV01,password
+2026-11-29 09:30:00,administrator,10.0.0.15,failed,WIN-SRV01,password
+2026-11-29 09:31:00,admin,192.168.1.50,success,WIN-SRV01,password
